@@ -251,14 +251,17 @@ class Hurdle(Walk):
             margin=1.9,
             value_at_margin=0,
         )
+        # 1. Ép margin nhỏ lại (từ 10 xuống 3)
         stand_reward = standing * upright
         small_control = rewards.tolerance(
             self.robot.actuator_forces(),
-            margin=10,
+            margin=3,
             value_at_margin=0,
             sigmoid="quadratic",
         ).mean()
-        small_control = (4 + small_control) / 5
+
+        # 2. Hệ số phạt gắt hơn
+        small_control = (1 + 2 * small_control) / 3
         com_velocity = self.robot.center_of_mass_velocity()[0]
         move = rewards.tolerance(
             com_velocity,
@@ -281,6 +284,7 @@ class Hurdle(Walk):
                 # print(pair)
                 break
 
+        # 3. Tính tổng reward
         reward = small_control * stand_reward * move * wall_collision_discount
 
         return reward, {
